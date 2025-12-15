@@ -22,13 +22,13 @@ fn make_manifest() {
         .into_string()
         .unwrap();
     let json: Manifest = Manifest {  
-        path: String::from(home.clone() + "/ytmar-server/bin/ytmar-server"), // not final
-        name: String::from("ytmar-server"),
+        path: String::from(home.clone() + "/ytmarServer/bin/ytmarServer"), // not final
+        name: String::from("ytmarServer"),
         description: String::from("Server for Youtube Music AutoRipper"),
-        allowed_extensions: [String::from("ytmar-server")],
+        allowed_extensions: [String::from("ytmarServer")],
         r#type: String::from("stdio"),
     };
-    let json_path_to_be: String = home + "/ytmar-server/bin/ytmar-server.json";
+    let json_path_to_be: String = home + "/ytmarServer/bin/ytmarServer.json";
     let json_path: &Path = Path::new(&json_path_to_be);
     if !json_path.exists(){
         let _ = File::create(&json_path);
