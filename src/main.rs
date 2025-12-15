@@ -2,7 +2,6 @@ use home::home_dir;
 use native_messaging::host::get_message;
 use std::{fs::{File, OpenOptions}, path::Path};
 use serde_json;
-//use std::path::Path;
 use tokio;
 #[derive(serde::Serialize)]
 struct Manifest {
@@ -43,5 +42,6 @@ async fn main() -> std::io::Result<()> {
     make_manifest();
     let msg = get_message().await?;
     eprintln!("got: {msg}");
+    println!("{}", msg);
     Ok(())
 }
