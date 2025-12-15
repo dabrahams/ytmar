@@ -40,7 +40,6 @@ fn make_manifest() {
 async fn receive_url() -> std::io::Result<String> {
     let msg = get_message().await?;
     eprintln!("ok");
-    println!("{}", msg);
     Ok(msg)
 }
 
