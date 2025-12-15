@@ -2,7 +2,7 @@ use home::home_dir;
 use native_messaging::host::get_message;
 use serde_json;
 use std::{
-    fs::{File, OpenOptions},
+    fs::{self, File, OpenOptions},
     path::Path,
 };
 use tokio;
@@ -26,7 +26,9 @@ struct Manifest {
     r#type: String,
     allowed_extensions: [String; 1],
 }
-fn make_manifest() {
+fn make_requisite_files() {
+    
+    // Manifest JSON setup.
     let json: Manifest = Manifest {
         path: String::from(get_home() + "/ytmarServer/bin/ytmarServer"), // not final
         name: String::from("ytmarServer"),
@@ -41,6 +43,27 @@ fn make_manifest() {
         let json_writer: File = OpenOptions::new().write(true).open(json_path).unwrap();
         let _ = serde_json::to_writer_pretty(&json_writer, &json);
     }
+
+    // ensure config dir exists.
+    let config_dir_string: String = get_home() + "/.config/ytmar";
+    let config_dir_path: &Path = Path::new(&config_dir_string);
+    if !config_dir_path.exists() {
+        let _ = fs::create_dir(config_dir_path);
+    }
+
+    // ensure single url storage exists.
+    let single_binding: String = config_dir_string.clone() + "/latestURL";
+    let single_url_path: &Path = Path::new(&single_binding);
+    if !single_url_path.exists() {
+        let _ = File::create(single_url_path);
+    }
+
+    // ensure bulk url storage exists
+    let bulk_binding: String = config_dir_string.clone() + "/URLHistory";
+    let bulk_url_path: &Path = Path::new(&bulk_binding);
+    if !bulk_url_path.exists() {
+        let _ = File::create(bulk_url_path);
+    }
 }
 
 async fn receive_url() -> std::io::Result<String> {
@@ -51,7 +74,10 @@ async fn receive_url() -> std::io::Result<String> {
 
 #[tokio::main]
 async fn main() {
-    make_manifest();
+    let single_binding: String = get_home() + "/.config/ytmar/latestURL";
+    let single_url_path: &Path = Path::new(&single_binding);
+    make_requisite_files();
     let url = receive_url().await.unwrap();
-    //can't log this because native messaging captures stdout and thinks the url is nearly 300GB for some reason
+    //can't log  to stdout because native messaging captures it and thinks the url is nearly 300GB for some reason
+    let _ = fs::write(single_url_path, url);
 }
