@@ -5,6 +5,11 @@ use serde_json;
 //use serde::Serialize;
 //use std::path::Path;
 use tokio;
+#[derive(Deserialize)]
+struct In { ping: String }
+
+#[derive(Serialize)]
+struct Out { pong: String }
 
 #[derive(serde::Serialize)]
 struct Manifest {
@@ -41,8 +46,9 @@ fn make_manifest() {
 }
 
 #[tokio::main]
-async fn main() {
+async fn main() -> std::io::Result<()> {
     make_manifest();
-    let url: String = get_message().await.unwrap();
-    println!("{:?}", url);
+    let url = get_message().await?;
+    eprintln!("got: {msg}");
+    Ok(())
 }
