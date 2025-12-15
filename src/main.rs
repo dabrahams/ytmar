@@ -37,11 +37,16 @@ fn make_manifest() {
     }
 }
 
-#[tokio::main]
-async fn main() -> std::io::Result<()> {
-    make_manifest();
+async fn receive_url() -> std::io::Result<String> {
     let msg = get_message().await?;
     eprintln!("ok");
     println!("{}", msg);
-    Ok(())
+    Ok(msg)
+}
+
+#[tokio::main]
+async fn main() {
+    make_manifest();
+    let url = receive_url().await.unwrap();
+    println!("{}", url);
 }
