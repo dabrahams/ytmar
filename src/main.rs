@@ -41,6 +41,7 @@ fn make_manifest() {
 }
 
 
+#[tokio::main]
 async fn main() {
     make_manifest();
     let url: String = get_message().await.unwrap();
