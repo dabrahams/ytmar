@@ -2,7 +2,6 @@ use home::home_dir;
 use native_messaging::host::get_message;
 use std::{fs::{File, OpenOptions}, path::Path};
 use serde_json;
-use serde::{Serialize, Deserialize};
 //use std::path::Path;
 use tokio;
 #[derive(serde::Serialize)]
