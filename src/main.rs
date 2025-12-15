@@ -47,5 +47,4 @@ async fn receive_url() -> std::io::Result<String> {
 async fn main() {
     make_manifest();
     let url = receive_url().await.unwrap();
-    println!("{}", url);
 }
