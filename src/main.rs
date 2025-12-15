@@ -5,12 +5,6 @@ use serde_json;
 use serde::{Serialize, Deserialize};
 //use std::path::Path;
 use tokio;
-#[derive(Deserialize)]
-struct In { ping: String }
-
-#[derive(Serialize)]
-struct Out { pong: String }
-
 #[derive(serde::Serialize)]
 struct Manifest {
     name: String,
