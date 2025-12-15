@@ -1,5 +1,5 @@
 [package]
-name = "ytmar-server"
+name = "ytmarServer"
 version = "0.1.0"
 edition = "2024"
 
