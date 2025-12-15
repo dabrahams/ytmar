@@ -48,7 +48,7 @@ fn make_manifest() {
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     make_manifest();
-    let url = get_message().await?;
+    let msg = get_message().await?;
     eprintln!("got: {msg}");
     Ok(())
 }
