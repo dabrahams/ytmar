@@ -33,7 +33,7 @@ fn make_manifest() {
         allowed_extensions: [String::from("@ytmarClient")],
         r#type: String::from("stdio"),
     };
-    let json_path_to_be: String = home + "/ytmarServer/bin/ytmarServer.json";
+    let json_path_to_be: String = home + "/.mozilla/native-messaging-hosts/ytmarServer.json";
     let json_path: &Path = Path::new(&json_path_to_be);
     if !json_path.exists(){
         let _ = File::create(&json_path);
