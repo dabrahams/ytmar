@@ -41,7 +41,7 @@ fn make_manifest() {
 async fn main() -> std::io::Result<()> {
     make_manifest();
     let msg = get_message().await?;
-    eprintln!("got: {msg}");
+    eprintln!("ok");
     println!("{}", msg);
     Ok(())
 }
