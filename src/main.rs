@@ -1,7 +1,10 @@
 use home::home_dir;
 use native_messaging::host::get_message;
-use std::{fs::{File, OpenOptions}, path::Path};
 use serde_json;
+use std::{
+    fs::{File, OpenOptions},
+    path::Path,
+};
 use tokio;
 
 // Returns the user's home directory as a `String`.
@@ -24,7 +27,7 @@ struct Manifest {
     allowed_extensions: [String; 1],
 }
 fn make_manifest() {
-    let json: Manifest = Manifest {  
+    let json: Manifest = Manifest {
         path: String::from(get_home() + "/ytmarServer/bin/ytmarServer"), // not final
         name: String::from("ytmarServer"),
         description: String::from("Server for Youtube Music AutoRipper"),
@@ -33,12 +36,9 @@ fn make_manifest() {
     };
     let json_path_to_be: String = get_home() + "/.mozilla/native-messaging-hosts/ytmarServer.json";
     let json_path: &Path = Path::new(&json_path_to_be);
-    if !json_path.exists(){
+    if !json_path.exists() {
         let _ = File::create(&json_path);
-        let json_writer: File = OpenOptions::new()
-            .write(true)
-            .open(json_path)
-            .unwrap();
+        let json_writer: File = OpenOptions::new().write(true).open(json_path).unwrap();
         let _ = serde_json::to_writer_pretty(&json_writer, &json);
     }
 }
