@@ -25,7 +25,7 @@ fn make_manifest() {
         path: String::from(home.clone() + "/ytmarServer/bin/ytmarServer"), // not final
         name: String::from("ytmarServer"),
         description: String::from("Server for Youtube Music AutoRipper"),
-        allowed_extensions: [String::from("ytmarServer")],
+        allowed_extensions: [String::from("ytmarClient")],
         r#type: String::from("stdio"),
     };
     let json_path_to_be: String = home + "/ytmarServer/bin/ytmarServer.json";
@@ -39,7 +39,6 @@ fn make_manifest() {
         let _ = serde_json::to_writer_pretty(&json_writer, &json);
     }
 }
-
 
 #[tokio::main]
 async fn main() {
