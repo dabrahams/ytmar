@@ -47,4 +47,5 @@ async fn receive_url() -> std::io::Result<String> {
 async fn main() {
     make_manifest();
     let url = receive_url().await.unwrap();
+    //can't log this because native messaging captures stdout and thinks the url is nearly 300GB for some reason
 }
