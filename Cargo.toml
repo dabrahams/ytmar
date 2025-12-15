@@ -1,0 +1,9 @@
+[package]
+name = "ytmar-server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+native_messaging = "0.1.2"
+serde = "1.0.228"
+tokio = "1.48.0"
