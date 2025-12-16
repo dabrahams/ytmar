@@ -1,6 +1,7 @@
 use home::home_dir;
 use native_messaging::host::get_message;
 use serde_json;
+use std::io::Write;
 use std::{
     fs::{self, File, OpenOptions},
     path::Path,
@@ -27,7 +28,6 @@ struct Manifest {
     allowed_extensions: [String; 1],
 }
 fn make_requisite_files() {
-    
     // Manifest JSON setup.
     let json: Manifest = Manifest {
         path: String::from(get_home() + "/ytmarServer/bin/ytmarServer"), // not final
@@ -76,8 +76,23 @@ async fn receive_url() -> std::io::Result<String> {
 async fn main() {
     let single_binding: String = get_home() + "/.config/ytmar/latestURL";
     let single_url_path: &Path = Path::new(&single_binding);
+    let bulk_binding: String = get_home() + "/.config/ytmar/URLHistory";
+    let bulk_path: &Path = Path::new(&bulk_binding);
     make_requisite_files();
     let url = receive_url().await.unwrap();
     //can't log  to stdout because native messaging captures it and thinks the url is nearly 300GB for some reason
-    let _ = fs::write(single_url_path, url);
+    let latest_url: String = fs::read_to_string(single_url_path).unwrap();
+    let url_history: String = fs::read_to_string(bulk_path).unwrap();
+
+    // using this to avoid nested if, probably unnecessary at this scale.
+    let mut is_latest: bool = false;
+    if url != latest_url {
+        let _ = fs::write(single_url_path, &url);
+        is_latest = true;
+    }
+    if !is_latest && !url_history.contains(&url) {
+        //pass to yt-dlp goes here, omitted for testing
+        let mut write_location: File = OpenOptions::new().append(true).open(url_history).unwrap();
+        let _ = writeln!(write_location, "{}", url);
+    }
 }
