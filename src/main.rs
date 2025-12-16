@@ -95,5 +95,4 @@ async fn main() {
         //pass to yt-dlp goes here, omitted for testing
         let _ = writeln!(write_location, "{}", url);
     }
-    let _ = writeln!(write_location, "test");
 }
