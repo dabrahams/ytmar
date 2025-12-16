@@ -100,10 +100,9 @@ async fn main() {
             .arg("mp3")
             .arg("--no-playlist")
             .arg("-o")
-            .arg("~/Music/%(title)s - %(uploader)s.%(ext)s")
-            .output();
-            //.spawn()
-            //.expect("yt-dlp error");
+            .arg(get_home() + "/Music/%(title)s - %(uploader)s.%(ext)s")
+            .spawn()
+            .expect("yt-dlp error");
         let _ = writeln!(write_location, "{}", url);
     }
 }
