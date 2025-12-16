@@ -101,8 +101,8 @@ async fn main() {
             .arg("--no-playlist")
             .arg("-o")
             .arg("~/Music/%(title)s - %(uploader)s.%(ext)s")
-            .spawn()
-            .expect("yt-dlp error");
+            .spawn();
+            //.expect("yt-dlp error");
         /*match download {
             Ok(_) => {}
             Err(_) => {exit(-1)}
