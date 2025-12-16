@@ -101,12 +101,9 @@ async fn main() {
             .arg("--no-playlist")
             .arg("-o")
             .arg("~/Music/%(title)s - %(uploader)s.%(ext)s")
-            .spawn();
+            .output();
+            //.spawn()
             //.expect("yt-dlp error");
-        /*match download {
-            Ok(_) => {}
-            Err(_) => {exit(-1)}
-        }*/
         let _ = writeln!(write_location, "{}", url);
     }
 }
