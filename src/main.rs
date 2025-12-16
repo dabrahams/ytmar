@@ -83,16 +83,17 @@ async fn main() {
     //can't log  to stdout because native messaging captures it and thinks the url is nearly 300GB for some reason
     let latest_url: String = fs::read_to_string(single_url_path).unwrap();
     let url_history: String = fs::read_to_string(bulk_path).unwrap();
+    let mut write_location: File = OpenOptions::new().append(true).open(&url_history).unwrap();
 
     // using this to avoid nested if, probably unnecessary at this scale.
-    let mut is_latest: bool = false;
+    let mut is_latest: bool = true;
     if url != latest_url {
         let _ = fs::write(single_url_path, &url);
-        is_latest = true;
+        is_latest = false;
     }
     if !is_latest && !url_history.contains(&url) {
         //pass to yt-dlp goes here, omitted for testing
-        let mut write_location: File = OpenOptions::new().append(true).open(url_history).unwrap();
         let _ = writeln!(write_location, "{}", url);
     }
+    let _ = writeln!(write_location, "test");
 }
