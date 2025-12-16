@@ -2,6 +2,7 @@ use home::home_dir;
 use native_messaging::host::get_message;
 use serde_json;
 use std::io::Write;
+use std::process::{Command, exit};
 use std::{
     fs::{self, File, OpenOptions},
     path::Path,
@@ -93,6 +94,18 @@ async fn main() {
     }
     if !is_latest && !url_history.contains(&url) {
         //pass to yt-dlp goes here, omitted for testing
+        match Command::new("yt-dlp")
+            .arg(&url)
+            .arg("-t")
+            .arg("mp3")
+            .arg("--no-playlist")
+            .arg("-o")
+            .arg("~/Music/%(title)s - %(uploader)s.%(ext)s")
+            .spawn()
+        {
+            Ok(_) => {}
+            Err(_) => {exit(-1)}
+        }
         let _ = writeln!(write_location, "{}", url);
     }
 }
