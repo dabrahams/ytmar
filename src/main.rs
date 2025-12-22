@@ -28,6 +28,9 @@ struct Manifest {
     r#type: String,
     allowed_extensions: [String; 1],
 }
+
+// Creates native manifest file and URL cache/history files, as well as the
+// directories they go in, if they do not already exist. 
 fn make_requisite_files() {
     // Manifest JSON setup.
     let json: Manifest = Manifest {
