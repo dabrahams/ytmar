@@ -76,6 +76,13 @@ async fn receive_url() -> std::io::Result<String> {
     Ok(msg)
 }
 
+
+// Returns the given `String` minus surrounding double quotes and anything after an ampersand as a `&str`.
+fn trim_url(url: &String) -> &str {
+    let r: Vec<&str> = url.trim_start_matches('"').split_terminator('&').collect();
+    return r[0];
+}
+
 #[tokio::main]
 async fn main() {
     let single_binding: String = get_home() + "/.config/ytmar/latestURL";
@@ -83,7 +90,8 @@ async fn main() {
     let bulk_binding: String = get_home() + "/.config/ytmar/URLHistory";
     let bulk_path: &Path = Path::new(&bulk_binding);
     make_requisite_files();
-    let url = receive_url().await.unwrap();
+    let url_binding = receive_url().await.unwrap();
+    let url = trim_url(&url_binding);
     //can't log  to stdout because native messaging captures it and thinks the url is nearly 300GB for some reason
     let latest_url: String = fs::read_to_string(single_url_path).unwrap();
     let url_history: String = fs::read_to_string(bulk_path).unwrap();
