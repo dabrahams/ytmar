@@ -104,16 +104,25 @@ async fn main() {
         is_latest = false;
     }
     if !is_latest && !url_history.contains(&url) {
-        //pass to yt-dlp goes here, omitted for testing
-        let _download = Command::new("yt-dlp")
+        let download = Command::new("yt-dlp")
             .arg(&url)
             .arg("-t")
             .arg("mp3")
-            .arg("--no-playlist")
             .arg("-o")
             .arg(get_home() + "/Music/%(title)s - %(uploader)s.%(ext)s")
-            .spawn()
-            .expect("yt-dlp error");
+            .spawn();
+
+        // avoids an inexplicable type error inside the  upcoming `match`.
+        let mut should_write: bool = false;
+
+        match download{
+            // putting `Ok => writeln!(write_location, "{url}"),` here 
+            // causes aforementioned type error.
+            Ok(_) => should_write = true,
+            Err(e) => eprintln!("yt-dlp error: {e}")
+        }
+        if should_write {
         let _ = writeln!(write_location, "{}", url);
+        }
     }
 }
