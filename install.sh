@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 cargo build --release;
-mkdir bin/;
+if [ ! -d ./bin/ ]; then
+    mkdir bin/;
+fi
 mv ./target/release/ytmarServer ./bin/ytmarServer;
