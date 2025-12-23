@@ -30,7 +30,7 @@ struct Manifest {
 }
 
 // Creates native manifest file and URL cache/history files, as well as the
-// directories they go in, if they do not already exist. 
+// directories they go in, if they do not already exist.
 fn make_requisite_files() {
     // Manifest JSON setup.
     let json: Manifest = Manifest {
@@ -76,7 +76,6 @@ async fn receive_url() -> std::io::Result<String> {
     Ok(msg)
 }
 
-
 // Returns the given `String` minus surrounding double quotes and anything after an ampersand as a `&str`.
 fn trim_url(url: &String) -> &str {
     let r: Vec<&str> = url.trim_start_matches('"').split_terminator('&').collect();
@@ -108,6 +107,7 @@ async fn main() {
             .arg(&url)
             .arg("-t")
             .arg("mp3")
+            .arg("--embed-metadata")
             .arg("-o")
             .arg(get_home() + "/Music/%(title)s - %(uploader)s.%(ext)s")
             .spawn();
@@ -115,14 +115,14 @@ async fn main() {
         // avoids an inexplicable type error inside the  upcoming `match`.
         let mut should_write: bool = false;
 
-        match download{
-            // putting `Ok => writeln!(write_location, "{url}"),` here 
+        match download {
+            // putting `Ok => writeln!(write_location, "{url}"),` here
             // causes aforementioned type error.
             Ok(_) => should_write = true,
-            Err(e) => eprintln!("yt-dlp error: {e}")
+            Err(e) => eprintln!("yt-dlp error: {e}"),
         }
         if should_write {
-        let _ = writeln!(write_location, "{}", url);
+            let _ = writeln!(write_location, "{}", url);
         }
     }
 }
