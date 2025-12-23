@@ -88,16 +88,17 @@ async fn main() {
     let single_url_path: &Path = Path::new(&single_binding);
     let bulk_binding: String = get_home() + "/.config/ytmar/URLHistory";
     let bulk_path: &Path = Path::new(&bulk_binding);
-    make_requisite_files();
     let url_binding = receive_url().await.unwrap();
     let url = trim_url(&url_binding);
-    //can't log  to stdout because native messaging captures it and thinks the url is nearly 300GB for some reason
     let latest_url: String = fs::read_to_string(single_url_path).unwrap();
     let url_history: String = fs::read_to_string(bulk_path).unwrap();
     let mut write_location: File = OpenOptions::new().append(true).open(&bulk_path).unwrap();
 
     // using this to avoid nested if, probably unnecessary at this scale.
     let mut is_latest: bool = true;
+
+    make_requisite_files();
+
     if url != latest_url {
         let _ = fs::write(single_url_path, &url);
         is_latest = false;
