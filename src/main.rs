@@ -2,14 +2,14 @@ use home::home_dir;
 use native_messaging::host::get_message;
 use serde_json;
 use std::io::Write;
-use std::process::{Command, exit};
+use std::process::Command;
 use std::{
     fs::{self, File, OpenOptions},
     path::Path,
 };
 use tokio;
 
-// Returns the user's home directory as a `String`.
+/// Returns the user's home directory.
 fn get_home() -> String {
     let home: String = home_dir()
         .expect("Unable to find home directory")
@@ -19,35 +19,68 @@ fn get_home() -> String {
     return home;
 }
 
+/// A Firefox native messaging API [Manifest](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests).
 #[derive(serde::Serialize)]
-struct Manifest {
+struct NativeManifest {
+    
+    /// The name of the executable to which we connect.
     name: String,
+
+    /// Descriptive text that may be shown to a user.
     description: String,
+
+    /// The path to the executable to which we connect.
+    /// 
+    /// The required relationship to `name` is not well documented.
     path: String,
+
     //`type` is already a keyword, hence the `r#`.
+    /// Connection method; always `"stdio"`.
     r#type: String,
+
+    /// The browser extensions allowed to communicate with the executable.
     allowed_extensions: [String; 1],
+
 }
 
-// Creates native manifest file and URL cache/history files, as well as the
-// directories they go in, if they do not already exist.
-fn make_requisite_files() {
-    // Manifest JSON setup.
-    let json: Manifest = Manifest {
-        path: String::from(get_home() + "/ytmarServer/bin/ytmarServer"), // not final
-        name: String::from("ytmarServer"),
-        description: String::from("Server for Youtube Music AutoRipper"),
-        allowed_extensions: [String::from("@ytmarClient")],
-        r#type: String::from("stdio"),
+/// Returns the result of applying body to `p` (as a `Path`) if there's no file
+/// or directory there, and `None` otherwise.
+fn if_path_does_not_exist<R>(p: String, body: fn(&Path)->R) -> Option<R> {
+    let p_ = Path::new(&p);
+    if !p_.exists() {
+        Some(body(&p_))
+    }
+    else { None }
+}
+
+// Prepares the filesystem for .
+fn demand_requisite_files() {
+    
+    let manifest = NativeManifest {
+        // FIXME: shouldn't assume we know where this executable will land.
+        path: get_home() + "/ytmarServer/bin/ytmarServer",
+        name: "ytmarServer".to_string(),
+        description: "Server for Youtube Music AutoRipper".to_string(),
+        allowed_extensions: ["@ytmarClient".to_string()],
+        r#type: "stdio".to_string(),
     };
+
+    // FIXME: all errors are unhandled.
+    if let Some(f) = if_path_does_not_exist(get_home() + "/.mozilla/native-messaging-hosts/ytmarServer.json", |p| {
+        let _ = File::create(&p);
+        OpenOptions::new().write(true).open(p).unwrap()
+    }) {
+        serde_json::to_writer_pretty(&f, &manifest);
+    }
+/*
     let json_path_to_be: String = get_home() + "/.mozilla/native-messaging-hosts/ytmarServer.json";
     let json_path: &Path = Path::new(&json_path_to_be);
     if !json_path.exists() {
         let _ = File::create(&json_path);
         let json_writer: File = OpenOptions::new().write(true).open(json_path).unwrap();
-        let _ = serde_json::to_writer_pretty(&json_writer, &json);
+        let _ = serde_json::to_writer_pretty(&json_writer, &manifest);
     }
-
+   */  
     // ensure config dir exists.
     let config_dir_string: String = get_home() + "/.config/ytmar";
     let config_dir_path: &Path = Path::new(&config_dir_string);
@@ -72,7 +105,7 @@ fn make_requisite_files() {
 
 async fn receive_url() -> std::io::Result<String> {
     let msg = get_message().await?;
-    eprintln!("ok");
+    eprintln!("****{msg}****");
     Ok(msg)
 }
 
@@ -84,6 +117,8 @@ fn trim_url(url: &String) -> &str {
 
 #[tokio::main]
 async fn main() {
+    demand_requisite_files();
+
     let single_binding: String = get_home() + "/.config/ytmar/latestURL";
     let single_url_path: &Path = Path::new(&single_binding);
     let bulk_binding: String = get_home() + "/.config/ytmar/URLHistory";
@@ -92,13 +127,13 @@ async fn main() {
     let url = trim_url(&url_binding);
     let latest_url: String = fs::read_to_string(single_url_path).unwrap();
     let url_history: String = fs::read_to_string(bulk_path).unwrap();
+    eprintln!("!!!!!!!!!!!");
     let mut write_location: File = OpenOptions::new().append(true).open(&bulk_path).unwrap();
-
+    eprintln!("XXXXXXXXX");
     // using this to avoid nested if, probably unnecessary at this scale.
     let mut is_latest: bool = true;
 
-    make_requisite_files();
-
+    
     if url != latest_url {
         let _ = fs::write(single_url_path, &url);
         is_latest = false;
